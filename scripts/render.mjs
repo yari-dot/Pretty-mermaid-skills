@@ -241,3 +241,4 @@ main().catch(e => {
   console.error('Error:', e.message);
   process.exit(1);
 });
+ C:\Users\pc\.claude\skills\pretty-mermaid\scripts\render.mjs
