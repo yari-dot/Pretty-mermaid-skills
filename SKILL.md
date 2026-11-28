@@ -140,6 +140,7 @@ Read `references/THEMES.md` or open `docs/THEME_GALLERY.md` when visual theme ch
 | `--layer-spacing <n>` | Set vertical layer spacing |
 | `--component-spacing <n>` | Separate disconnected components |
 | `--interactive` | Enable XY chart hover tooltips |
+| `--radius <n>` | Round edge bends with corner radius `n` px (default `12`; `0` = sharp right angles). Also applies to PNG. 12–16 looks smooth; it is auto-clamped on short segments |
 
 ### PNG
 

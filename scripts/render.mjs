@@ -5,6 +5,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
+import { DEFAULT_EDGE_RADIUS, parseEdgeRadius, roundEdges } from './round-edges.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const skillRoot = join(__dirname, '..');
@@ -79,6 +80,7 @@ function parseArgs() {
     layerSpacing: 40,
     componentSpacing: 24,
     interactive: false,
+    radius: DEFAULT_EDGE_RADIUS,
     width: DEFAULT_PNG_WIDTH,
   };
 
@@ -110,6 +112,7 @@ function parseArgs() {
       case '--layer-spacing': opts.layerSpacing = parseInt(val); i++; break;
       case '--component-spacing': opts.componentSpacing = parseInt(val); i++; break;
       case '--interactive': opts.interactive = true; break;
+      case '--radius': case '-r': opts.radius = parseEdgeRadius(val); i++; break;
       case '--width':
         if (val === undefined) throw new Error('--width requires a value.');
         opts.width = val; i++; break;
@@ -140,7 +143,8 @@ Options:
       --node-spacing <n>   SVG horizontal node spacing (default: 24)
       --layer-spacing <n>  SVG vertical layer spacing (default: 40)
       --component-spacing <n>  SVG disconnected component spacing (default: 24)
-      --interactive        Enable XY chart hover tooltips (SVG only)`);
+      --interactive        Enable XY chart hover tooltips (SVG only)
+  -r, --radius <n>         Edge corner radius in px, 0 = sharp (SVG/PNG, default: ${DEFAULT_EDGE_RADIUS})`);
         process.exit(0);
     }
   }
@@ -211,7 +215,7 @@ async function main() {
       ...(opts.border && { border: opts.border }),
     };
 
-    const svg = renderMermaidSVG(input, {
+    const svg = roundEdges(renderMermaidSVG(input, {
       ...colors,
       font: opts.font,
       transparent: opts.transparent,
@@ -220,7 +224,7 @@ async function main() {
       layerSpacing: opts.layerSpacing,
       componentSpacing: opts.componentSpacing,
       interactive: opts.interactive,
-    });
+    }), opts.radius);
 
     if (opts.format === 'png') {
       const outputPath = opts.output || (
@@ -241,4 +245,3 @@ main().catch(e => {
   console.error('Error:', e.message);
   process.exit(1);
 });
- C:\Users\pc\.claude\skills\pretty-mermaid\scripts\render.mjs

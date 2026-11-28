@@ -5,6 +5,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
+import { DEFAULT_EDGE_RADIUS, parseEdgeRadius, roundEdges } from './round-edges.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const skillRoot = join(__dirname, '..');
@@ -85,6 +86,7 @@ function parseArgs() {
     componentSpacing: 24,
     interactive: false,
     workers: 4,
+    radius: DEFAULT_EDGE_RADIUS,
     width: DEFAULT_PNG_WIDTH,
   };
 
@@ -116,6 +118,7 @@ function parseArgs() {
       case '--layer-spacing': opts.layerSpacing = parseInt(val); i++; break;
       case '--component-spacing': opts.componentSpacing = parseInt(val); i++; break;
       case '--interactive': opts.interactive = true; break;
+      case '--radius': case '-r': opts.radius = parseEdgeRadius(val); i++; break;
       case '--workers': case '-w': opts.workers = parseInt(val); i++; break;
       case '--width':
         if (val === undefined) throw new Error('--width requires a value.');
@@ -148,6 +151,7 @@ Options:
       --layer-spacing <n>  SVG vertical layer spacing (default: 40)
       --component-spacing <n>  SVG disconnected component spacing (default: 24)
       --interactive        Enable XY chart hover tooltips (SVG only)
+  -r, --radius <n>         Edge corner radius in px, 0 = sharp (SVG/PNG, default: ${DEFAULT_EDGE_RADIUS})
   -w, --workers <n>        Parallel workers (default: 4)`);
         process.exit(0);
     }
@@ -215,7 +219,7 @@ async function renderFile(file, inputDir, outputDir, opts, lib) {
       ...(opts.border && { border: opts.border }),
     };
 
-    const svg = renderMermaidSVG(input, {
+    const svg = roundEdges(renderMermaidSVG(input, {
       ...colors,
       font: opts.font,
       transparent: opts.transparent,
@@ -224,7 +228,7 @@ async function renderFile(file, inputDir, outputDir, opts, lib) {
       layerSpacing: opts.layerSpacing,
       componentSpacing: opts.componentSpacing,
       interactive: opts.interactive,
-    });
+    }), opts.radius);
     writeFileSync(outputPath, opts.format === 'png' ? renderSvgToPng(svg, opts.width) : svg);
   }
 }
